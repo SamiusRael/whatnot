@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A manual Whatnot giveaway tracker and reminder companion.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.png">
+  <title>Giveaway Scout</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#121c2e; --panel2:#17243a; --line:#2b3a52; --ink:#f4f7fb; --muted:#9eb0c8; --accent:#8bc5ff; --good:#82d6ae; --warn:#ffd17b; --bad:#ff9b9b; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); background:linear-gradient(180deg,#101a2c 0,#0b1220 300px); color:var(--ink); font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:760px; margin:0 auto; }
+    header { padding:10px 2px 18px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:4px 0; font-size:clamp(29px,7vw,38px); letter-spacing:-.04em; }
+    .sub { color:var(--muted); margin:0; }
+    .notice { margin:12px 0 18px; padding:12px 14px; border:1px solid #765e32; background:#342a18; border-radius:14px; color:#ffe7b7; font-size:13px; }
+    section, .card { background:var(--panel); border:1px solid var(--line); border-radius:17px; }
+    section { padding:16px; margin:14px 0; }
+    h2 { font-size:18px; margin:0 0 12px; }
+    label { display:block; color:var(--muted); font-size:13px; margin:10px 0 5px; }
+    input, select { width:100%; min-height:46px; border:1px solid var(--line); border-radius:11px; padding:10px 12px; color:var(--ink); background:#0c1525; font:inherit; }
+    input::placeholder { color:#71839c; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    button, .button { border:0; border-radius:11px; min-height:44px; padding:10px 14px; background:#8bc5ff; color:#071321; font:700 14px system-ui,sans-serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+    button.secondary, .button.secondary { border:1px solid var(--line); background:var(--panel2); color:var(--ink); }
+    button.subtle { background:transparent; border:1px solid var(--line); color:var(--muted); }
+    button.danger { background:#48272d; color:#ffd8da; border:1px solid #75434b; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .form-actions { margin-top:14px; display:flex; gap:9px; flex-wrap:wrap; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .toolbar p { color:var(--muted); font-size:13px; margin:0; }
+    .cards { display:grid; gap:11px; margin-top:12px; }
+    .card { padding:14px; }
+    .card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .card h3 { margin:0; font-size:17px; overflow-wrap:anywhere; }
+    .pill { flex:0 0 auto; font-size:11px; font-weight:800; padding:4px 8px; border-radius:999px; color:#071321; background:var(--good); }
+    .pill.entered { background:var(--warn); }
+    .pill.ended { background:#a6b3c7; }
+    .stats { color:var(--muted); font-size:13px; margin:8px 0 12px; }
+    .stats strong { color:var(--ink); }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .actions button, .actions a { flex:1 1 120px; }
+    .empty { color:var(--muted); border:1px dashed var(--line); border-radius:13px; padding:17px; text-align:center; font-size:14px; }
+    .hint { color:var(--muted); font-size:12px; margin:8px 0 0; }
+    #toast { position:fixed; z-index:5; left:14px; right:14px; bottom:max(18px,env(safe-area-inset-bottom)); max-width:700px; margin:0 auto; border-radius:13px; padding:13px 15px; background:#e8f3ff; color:#081421; box-shadow:0 8px 30px #0008; display:none; font-weight:650; }
+    .message { white-space:pre-wrap; border-radius:12px; padding:12px; background:#0c1525; border:1px solid var(--line); margin-top:9px; font-size:14px; }
+    footer { color:var(--muted); font-size:12px; text-align:center; padding:14px 6px 4px; }
+    @media (max-width:440px) { .grid { grid-template-columns:1fr; } section { padding:13px; } .actions button,.actions a { flex-basis:100%; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Mobile companion</div>
+    <h1>Giveaway Scout</h1>
+    <p class="sub">Track opportunities, compare entrant counts, and get reminders.</p>
+  </header>
+
+  <div class="notice"><strong>Manual-use reminder:</strong> This app does not connect to Whatnot, enter giveaways, or monitor streams. Add details you see yourself, then enter and stay in the show using the official Whatnot app.</div>
+
+  <section>
+    <h2>Add a giveaway</h2>
+    <form id="giveawayForm">
+      <label for="title">Show or seller name</label>
+      <input id="title" maxlength="90" required placeholder="e.g. Pokémon singles show">
+      <div class="grid">
+        <div>
+          <label for="entrants">Entrant count you can currently see</label>
+          <input id="entrants" type="number" min="1" step="1" required inputmode="numeric" placeholder="e.g. 18">
+        </div>
+        <div>
+          <label for="prize">Prize (optional)</label>
+          <input id="prize" maxlength="90" placeholder="e.g. Pokémon card lot">
+        </div>
+      </div>
+      <label for="url">Whatnot show link (optional)</label>
+      <input id="url" type="url" inputmode="url" placeholder="https://www.whatnot.com/live/…">
+      <div class="form-actions">
+        <button type="submit">Add to rankings</button>
+        <button class="secondary" type="button" id="enableAlerts">Enable phone alerts</button>
+      </div>
+      <p class="hint">Rankings use the entrant counts you enter. Counts can change quickly, so refresh them yourself before deciding.</p>
+    </form>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <div><h2 style="margin:0">Best current opportunities</h2><p>Fewest entrants first · manual data only</p></div>
+      <button class="secondary" id="exportData" type="button">Export backup</button>
+    </div>
+    <div id="openList" class="cards"><div class="empty">No giveaways added yet.</div></div>
+  </section>
+
+  <section>
+    <h2>Entered / waiting</h2>
+    <div id="enteredList" class="cards"><div class="empty">Nothing being tracked here yet.</div></div>
+  </section>
+
+  <section>
+    <div class="toolbar"><h2 style="margin:0">Recent results</h2><button class="subtle" id="clearHistory" type="button">Clear history</button></div>
+    <div id="historyList" class="cards"><div class="empty">Your results will appear here.</div></div>
+  </section>
+
+  <section id="thanksSection" hidden>
+    <h2>Thank-you message</h2>
+    <p class="sub">Here’s a fresh message you can copy and send yourself.</p>
+    <div id="thanksText" class="message"></div>
+    <div class="form-actions"><button id="copyThanks" type="button">Copy message</button><button id="newThanks" class="secondary" type="button">Generate another</button></div>
+  </section>
+
+  <footer>Giveaway Scout is an independent personal tracker, not an official Whatnot app. Data stays in this browser unless you export it.</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'giveaway-scout-v1';
+  const $ = (id) => document.getElementById(id);
+  let items = loadItems();
+  let currentThanks = '';
+  let latestWin = '';
+  const reminderTimers = new Map();
+  const thanksTemplates = [
+    (seller) => `Thanks so much, ${seller}! I really appreciate the giveaway. Hope you have an awesome stream!`,
+    (seller) => `What a great surprise, ${seller} — thank you! Wishing you a fantastic rest of your show.`,
+    (seller) => `Huge thanks, ${seller}! That made my day. Appreciate you and the community!`,
+    (seller) => `Thank you, ${seller}! Your generosity is appreciated. Hope the rest of the stream goes brilliantly!`,
+    (seller) => `That was so kind of you, ${seller}. Thanks for hosting and for the awesome prize!`,
+    (seller) => `A big thank-you to ${seller}! Really appreciate it — sending good vibes for the rest of your show.`
+  ];
+  function loadItems() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed.filter(x => x && typeof x.id === 'string' && typeof x.title === 'string') : [];
+    } catch (_) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+    catch (_) { showToast('Could not save on this device. Export a backup or check browser storage.'); }
+  }
+  function showToast(message) {
+    const node = $('toast');
+    node.textContent = message;
+    node.style.display = 'block';
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { node.style.display = 'none'; }, 4200);
+  }
+  function safeUrl(raw) {
+    if (!raw) return '';
+    try {
+      const parsed = new URL(raw);
+      const host = parsed.hostname.toLowerCase();
+      const isWhatnot = host === 'whatnot.com' || host.endsWith('.whatnot.com');
+      return parsed.protocol === 'https:' && isWhatnot ? parsed.href : '';
+    } catch (_) { return ''; }
+  }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function renderCard(item, rank, group) {
+    const statusClass = item.status === 'entered' ? 'entered' : item.status === 'ended' ? 'ended' : '';
+    const statusLabel = item.status === 'entered' ? 'ENTERED' : item.status === 'ended' ? (item.result === 'won' ? 'WON' : 'ENDED') : (rank === 1 && group === 'open' ? 'TOP PICK' : 'OPEN');
+    const url = safeUrl(item.url);
+    const prize = item.prize ? ` · ${escapeHtml(item.prize)}` : '';
+    const link = url ? `<a class="button secondary" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open show</a>` : '';
+    let buttons = '';
+    if (group === 'open') {
+      buttons = `${link}<button class="secondary" data-action="update-count" data-id="${item.id}">Update count</button><button data-action="entered" data-id="${item.id}">I entered manually</button><button class="secondary" data-action="remind" data-id="${item.id}">Remind me</button><button class="subtle" data-action="remove" data-id="${item.id}">Remove</button>`;
+    } else if (group === 'entered') {
+      buttons = `${link}<button class="secondary" data-action="update-count" data-id="${item.id}">Update count</button><button data-action="result" data-id="${item.id}">Record result</button><button class="secondary" data-action="remind" data-id="${item.id}">Reminder</button><button class="subtle" data-action="remove" data-id="${item.id}">Remove</button>`;
+    } else {
+      buttons = `${item.result === 'won' ? `<button data-action="thanks" data-id="${item.id}">Thank-you message</button>` : ''}<button class="subtle" data-action="remove" data-id="${item.id}">Remove</button>`;
+    }
+    return `<article class="card">
+      <div class="card-top"><h3>${escapeHtml(item.title)}</h3><span class="pill ${statusClass}">${statusLabel}</span></div>
+      <div class="stats"><strong>${Number(item.entrants).toLocaleString()}</strong> entrant${Number(item.entrants) === 1 ? '' : 's'}${prize}<br><span>Count added ${escapeHtml(item.updatedLabel || 'just now')}</span></div>
+      <div class="actions">${buttons}</div>
+    </article>`;
+  }
+  function render() {
+    const active = items.filter(x => x.status === 'open').sort((a,b) => Number(a.entrants) - Number(b.entrants) || b.created - a.created);
+    const entered = items.filter(x => x.status === 'entered').sort((a,b) => b.created - a.created);
+    const history = items.filter(x => x.status === 'ended').sort((a,b) => b.finished - a.finished).slice(0,20);
+    $('openList').innerHTML = active.length ? active.map((x,i) => renderCard(x,i+1,'open')).join('') : '<div class="empty">No open giveaways tracked. Add one when you spot it.</div>';
+    $('enteredList').innerHTML = entered.length ? entered.map(x => renderCard(x,0,'entered')).join('') : '<div class="empty">Nothing being tracked here yet.</div>';
+    $('historyList').innerHTML = history.length ? history.map(x => renderCard(x,0,'history')).join('') : '<div class="empty">Your results will appear here.</div>';
+  }
+  function updateItem(id, patch) {
+    const idx = items.findIndex(x => x.id === id);
+    if (idx < 0) return null;
+    items[idx] = {...items[idx], ...patch};
+    save(); render();
+    return items[idx];
+  }
+  function notify(title, body) {
+    if ('vibrate' in navigator) navigator.vibrate([180,80,180]);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon:'icon-192.png', badge:'icon-192.png' })).catch(() => showToast(`${title}: ${body}`));
+      } else {
+        try { new Notification(title, {body}); } catch (_) { showToast(`${title}: ${body}`); }
+      }
+    } else {
+      showToast(`${title}: ${body}`);
+    }
+  }
+  $('giveawayForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const title = $('title').value.trim();
+    const entrants = Number($('entrants').value);
+    const rawUrl = $('url').value.trim();
+    if (!title || !Number.isSafeInteger(entrants) || entrants < 1) { showToast('Enter a show name and a whole-number entrant count greater than zero.'); return; }
+    if (rawUrl && !safeUrl(rawUrl)) { showToast('Use a secure Whatnot show link (whatnot.com).'); return; }
+    const now = Date.now();
+    items.push({ id: (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${now}-${Math.random().toString(16).slice(2)}`), title, entrants, prize:$('prize').value.trim(), url:safeUrl(rawUrl), status:'open', created:now, updatedLabel:new Date(now).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}) });
+    save(); render(); event.target.reset(); $('title').focus(); showToast('Added. Lowest entrant counts appear first.');
+  });
+  $('enableAlerts').addEventListener('click', async () => {
+    if (!('Notification' in window)) { showToast('This browser does not support notification alerts.'); return; }
+    try {
+      const permission = await Notification.requestPermission();
+      showToast(permission === 'granted' ? 'Phone alerts enabled where your browser allows them.' : 'Notifications were not enabled. You can still use on-screen reminders.');
+    } catch (_) { showToast('Could not request notification permission in this browser.'); }
+  });
+  document.body.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const {action, id} = button.dataset;
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    if (action === 'update-count') {
+      const answer = prompt('Enter the latest entrant count you can see:', String(item.entrants));
+      if (answer === null) return;
+      const count = Number(answer);
+      if (!Number.isSafeInteger(count) || count < 1) { showToast('Enter a whole-number count greater than zero.'); return; }
+      updateItem(id, {entrants:count, updatedLabel:new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})});
+      showToast('Entrant count updated and rankings refreshed.');
+    } else if (action === 'entered') {
+      updateItem(id, {status:'entered', enteredAt:Date.now()});
+      showToast('Marked as entered. Make sure you tapped Enter Giveaway in Whatnot.');
+    } else if (action === 'remove') {
+      if (confirm(`Remove “${item.title}” from your tracker?`)) { clearTimeout(reminderTimers.get(id)); reminderTimers.delete(id); items = items.filter(x => x.id !== id); save(); render(); }
+    } else if (action === 'remind') {
+      const input = prompt('Remind you in how many minutes? (1–240)', '1');
+      if (input === null) return;
+      const minutes = Number(input);
+      if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) { showToast('Enter a number from 1 to 240 minutes.'); return; }
+      clearTimeout(reminderTimers.get(id));
+      const timer = setTimeout(() => { notify('Giveaway reminder', `${item.title} — check the Whatnot show and current giveaway status.`); reminderTimers.delete(id); }, minutes * 60 * 1000);
+      reminderTimers.set(id, timer);
+      showToast(`Reminder set for ${minutes} minute${minutes === 1 ? '' : 's'}. Keep this app open for the most reliable alert.`);
+    } else if (action === 'result') {
+      const answer = prompt('Enter “won” or “lost” (or cancel):', 'won');
+      if (answer === null) return;
+      const result = answer.trim().toLowerCase();
+      if (!['won','lost'].includes(result)) { showToast('Please type won or lost.'); return; }
+      updateItem(id, {status:'ended', result, finished:Date.now()});
+      if (result === 'won') { latestWin = id; generateThanks(item); $('thanksSection').hidden = false; $('thanksSection').scrollIntoView({behavior:'smooth',block:'center'}); }
+    } else if (action === 'thanks') {
+      latestWin = id; generateThanks(item); $('thanksSection').hidden = false; $('thanksSection').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+  function generateThanks(item) {
+    const names = [item.title, 'there'];
+    const seller = names[0].slice(0,70);
+    const choices = thanksTemplates.filter(fn => fn.toString() !== currentThanks);
+    const pick = choices[Math.floor(Math.random() * choices.length)] || thanksTemplates[0];
+    currentThanks = pick.toString();
+    $('thanksText').textContent = pick(seller);
+  }
+  $('copyThanks').addEventListener('click', async () => {
+    const text = $('thanksText').textContent;
+    try { await navigator.clipboard.writeText(text); showToast('Thank-you message copied.'); }
+    catch (_) { showToast('Select and copy the message manually.'); }
+  });
+  $('newThanks').addEventListener('click', () => {
+    const item = items.find(x => x.id === latestWin);
+    if (item) generateThanks(item);
+  });
+  $('clearHistory').addEventListener('click', () => {
+    if (!confirm('Clear all ended giveaways from the history?')) return;
+    items = items.filter(x => x.status !== 'ended'); save(); render();
+  });
+  $('exportData').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({exportedAt:new Date().toISOString(), giveaways:items}, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'giveaway-scout-backup.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast('Backup exported. Keep it somewhere safe.');
+  });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  render();
+})();
+</script>
+</body>
+</html>

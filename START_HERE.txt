@@ -1,0 +1,9 @@
+START HERE
+
+1. Read README.txt for installation steps.
+2. Upload the CONTENTS of this folder to the ROOT of a public GitHub repository named giveaway-scout.
+3. Turn on GitHub Pages (Settings → Pages → Deploy from a branch → main → /(root)).
+4. Open the published https://YOUR-USERNAME.github.io/giveaway-scout/ address in Chrome on Android.
+5. Install it from Chrome's menu and enable phone alerts.
+
+This app only tracks information you enter manually. It does not connect to Whatnot or automatically enter giveaways.
